@@ -1,0 +1,9 @@
+item_id,title,category,brand,price,desc_text,tags
+P201,Laptop,Electronics,Dell,45000,High performance laptop,computer;work
+P202,Wireless Mouse,Accessories,HP,800,Wireless optical mouse,computer;accessory
+P203,Smartphone,Electronics,Samsung,25000,Smartphone with good camera,mobile;camera
+P204,Keyboard,Accessories,Logitech,1500,Mechanical keyboard,computer;gaming
+P205,Headphones,Audio,Sony,3000,Wireless headphones,audio;music
+P206,Laptop Stand,Accessories,Portronics,1200,Adjustable laptop stand,computer;work
+P207,Smart Watch,Electronics,Noise,2500,Smart watch with fitness features,wearable;fitness
+P208,Bluetooth Speaker,Audio,JBL,3500,Portable Bluetooth speaker,audio;music
