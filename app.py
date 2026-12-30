@@ -5,9 +5,9 @@ import pandas as pd
 import streamlit as st
 
 
-# ============================================================
+# =========================================================
 # 1. PAGE CONFIGURATION
-# ============================================================
+# =========================================================
 
 st.set_page_config(
     page_title="ShopSmart | AI Recommendation Engine",
@@ -19,48 +19,45 @@ st.set_page_config(
 BASE_DIR = Path(__file__).resolve().parent
 
 
-# ============================================================
+# =========================================================
 # 2. PROFESSIONAL UI DESIGN
-# ============================================================
+# =========================================================
 
 st.markdown("""
 <style>
 .stApp {
-    background-color: #f4f7fb;
+    background-color: #f4f7fc;
 }
 
 .block-container {
-    max-width: 1400px;
+    max-width: 1350px;
     padding-top: 2rem;
     padding-bottom: 3rem;
 }
 
 .hero {
     background: linear-gradient(120deg, #102a56, #2563eb);
-    padding: 30px;
+    padding: 32px;
     border-radius: 18px;
-    margin-bottom: 25px;
     color: white;
+    margin-bottom: 25px;
 }
 
 .hero h1 {
     color: white;
     font-size: 30px;
     font-weight: 800;
-    margin-bottom: 8px;
 }
 
 .hero p {
     color: #dbeafe;
     font-size: 15px;
-    margin-bottom: 0;
 }
 
 .section-title {
     color: #173b68;
     font-size: 23px;
-    font-weight: 750;
-    margin-top: 10px;
+    font-weight: 800;
 }
 
 .section-subtitle {
@@ -69,92 +66,89 @@ st.markdown("""
     margin-bottom: 18px;
 }
 
+.metric-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+}
+
+.metric-label {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.metric-value {
+    color: #102a56;
+    font-size: 28px;
+    font-weight: 800;
+    margin-top: 6px;
+}
+
 .product-card {
     background: white;
-    border: 1px solid #dce5f0;
-    border-radius: 14px;
-    padding: 17px;
-    margin-bottom: 12px;
-    min-height: 190px;
+    border: 1px solid #dbe4f0;
+    border-radius: 15px;
+    padding: 18px;
+    margin-bottom: 14px;
+    min-height: 225px;
     box-shadow: 0 3px 12px rgba(15,23,42,0.04);
 }
 
 .product-icon {
-    background: #edf5ff;
-    border-radius: 10px;
+    background: #eff6ff;
+    border-radius: 12px;
     text-align: center;
-    font-size: 34px;
-    padding: 15px;
+    padding: 17px;
+    font-size: 35px;
     margin-bottom: 12px;
 }
 
 .product-name {
     color: #173b68;
     font-size: 18px;
-    font-weight: 750;
-    margin-bottom: 6px;
+    font-weight: 800;
 }
 
-.product-detail {
+.product-info {
     color: #64748b;
-    font-size: 12px;
-    margin-bottom: 5px;
+    font-size: 13px;
+    margin-top: 7px;
 }
 
 .product-price {
     color: #15803d;
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 800;
-    margin-top: 12px;
-}
-
-.recommendation-tag {
-    color: #2563eb;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
+    margin-top: 13px;
 }
 
 div[data-testid="stMetric"] {
     background: white;
     border: 1px solid #e2e8f0;
-    border-radius: 13px;
-    padding: 15px;
-    box-shadow: 0 3px 10px rgba(15,23,42,0.03);
+    padding: 14px;
+    border-radius: 12px;
 }
 
 div[data-testid="stSidebar"] {
-    background-color: #ffffff;
+    background: white;
 }
 
 .stButton button {
-    border-radius: 9px;
-    font-weight: 650;
-    min-height: 42px;
+    border-radius: 10px;
+    font-weight: 700;
+    min-height: 44px;
 }
 
-@media (max-width: 640px) {
-    .hero {
-        padding: 22px 18px;
-    }
-
-    .hero h1 {
-        font-size: 24px;
-    }
-
-    .block-container {
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-}
 </style>
 """, unsafe_allow_html=True)
 
 
-# ============================================================
-# 3. LOAD DATA AND RECOMMENDATION ENGINE
-# ============================================================
+# =========================================================
+# 3. LOAD RECOMMENDATION ENGINE
+# =========================================================
 
 @st.cache_resource
 def load_engine():
@@ -174,11 +168,11 @@ try:
 
 except Exception as error:
 
-    st.error("The recommendation engine could not be loaded.")
+    st.error("Unable to initialize ShopSmart.")
 
     st.write(
-        "Check that your data files and core modules are present "
-        "in the correct project folders."
+        "Please check your data files, core modules "
+        "and requirements.txt."
     )
 
     with st.expander("Technical error"):
@@ -187,24 +181,25 @@ except Exception as error:
     st.stop()
 
 
-# ============================================================
-# 4. DATA VALIDATION AND PREPARATION
-# ============================================================
+# =========================================================
+# 4. VALIDATE DATA
+# =========================================================
 
 required_events = {
     "user_id", "item_id", "event", "ts"
 }
 
 required_items = {
-    "item_id", "title", "category", "brand", "price"
+    "item_id", "title", "category",
+    "brand", "price", "desc_text", "tags"
 }
 
 if not required_events.issubset(events.columns):
-    st.error("Your events data is missing required columns.")
+    st.error("Required columns are missing from events.csv.")
     st.stop()
 
 if not required_items.issubset(items.columns):
-    st.error("Your items data is missing required columns.")
+    st.error("Required columns are missing from items.csv.")
     st.stop()
 
 if events.empty or items.empty:
@@ -214,55 +209,62 @@ if events.empty or items.empty:
 events = events.copy()
 items = items.copy()
 
-events["user_id"] = events["user_id"].astype(str)
-events["item_id"] = events["item_id"].astype(str)
+for column in ["user_id", "item_id", "event"]:
+    events[column] = events[column].fillna("").astype(str)
 
-items["item_id"] = items["item_id"].astype(str)
+for column in [
+    "item_id", "title", "category",
+    "brand", "desc_text", "tags"
+]:
+    items[column] = items[column].fillna("").astype(str)
 
 items["price"] = pd.to_numeric(
     items["price"],
     errors="coerce"
+).fillna(0)
+
+if items["item_id"].duplicated().any():
+    st.error("Duplicate product IDs found.")
+    st.stop()
+
+users = sorted(
+    events["user_id"].unique().tolist()
 )
 
-events["ts"] = pd.to_datetime(
-    events["ts"],
-    errors="coerce"
+product_ids = sorted(
+    items["item_id"].unique().tolist()
 )
-
-items["title"] = items["title"].fillna("Unknown Product")
-items["category"] = items["category"].fillna("Unknown")
-items["brand"] = items["brand"].fillna("Unknown")
-
-users = sorted(events["user_id"].dropna().unique().tolist())
 
 categories = sorted(
-    items["category"].astype(str).unique().tolist()
-)
-
-brands = sorted(
-    items["brand"].astype(str).unique().tolist()
+    items["category"].unique().tolist()
 )
 
 product_lookup = (
-    items.drop_duplicates("item_id")
-    .set_index("item_id")
-    .to_dict("index")
+    items.set_index("item_id").to_dict("index")
 )
 
+
+# =========================================================
+# 5. HELPER FUNCTIONS
+# =========================================================
 
 def format_price(value):
 
     try:
-        if pd.isna(value):
-            return "Price unavailable"
-
         return f"₹{float(value):,.2f}"
-
     except (ValueError, TypeError):
         return "Price unavailable"
 
 
-def product_icon(category):
+def safe_text(value):
+
+    if pd.isna(value):
+        return "Not available"
+
+    return html.escape(str(value))
+
+
+def get_product_icon(category):
 
     category = str(category).lower()
 
@@ -284,24 +286,37 @@ def product_icon(category):
     return "🛍️"
 
 
-# ============================================================
-# 5. HERO SECTION
-# ============================================================
+def product_label(item_id):
+
+    if item_id == "None":
+        return "No recently viewed product"
+
+    product = product_lookup.get(item_id, {})
+
+    return (
+        f"{product.get('title', item_id)} "
+        f"({item_id})"
+    )
+
+
+# =========================================================
+# 6. HERO SECTION
+# =========================================================
 
 st.markdown("""
 <div class="hero">
     <h1>🛍️ ShopSmart</h1>
     <p>
-        Intelligent product discovery powered by hybrid
-        recommendation techniques and customer insights.
+        Discover products you'll love with intelligent,
+        personalized product recommendations.
     </p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# ============================================================
-# 6. DASHBOARD OVERVIEW
-# ============================================================
+# =========================================================
+# 7. DASHBOARD OVERVIEW
+# =========================================================
 
 st.markdown(
     '<div class="section-title">Dashboard Overview</div>',
@@ -310,29 +325,45 @@ st.markdown(
 
 st.markdown(
     '<div class="section-subtitle">'
-    'Monitor your product catalogue and customer interactions.'
+    'Your e-commerce recommendation system at a glance.'
     '</div>',
     unsafe_allow_html=True
 )
 
-m1, m2, m3, m4 = st.columns(4)
+col1, col2, col3 = st.columns(3)
 
-m1.metric("📦 Total Products", f"{len(items):,}")
-m2.metric("👥 Total Customers", f"{len(users):,}")
-m3.metric("🔄 Total Interactions", f"{len(events):,}")
-m4.metric("🏷️ Categories", f"{items['category'].nunique():,}")
+metrics = [
+    (col1, "TOTAL PRODUCTS", len(items)),
+    (col2, "TOTAL CUSTOMERS", len(users)),
+    (col3, "TOTAL INTERACTIONS", len(events))
+]
 
+for column, label, value in metrics:
+
+    with column:
+
+        st.markdown(
+            f"""
+            <div class="metric-card">
+                <div class="metric-label">{label}</div>
+                <div class="metric-value">{value:,}</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+st.write("")
 st.divider()
 
 
-# ============================================================
-# 7. SIDEBAR: CUSTOMER PREFERENCES
-# ============================================================
+# =========================================================
+# 8. SIDEBAR SETTINGS
+# =========================================================
 
 st.sidebar.title("⚙️ Shopping Preferences")
 
 st.sidebar.caption(
-    "Configure your personalized recommendation experience."
+    "Customize your recommendation experience."
 )
 
 selected_user = st.sidebar.selectbox(
@@ -340,20 +371,10 @@ selected_user = st.sidebar.selectbox(
     ["New Visitor"] + users
 )
 
-product_ids = sorted(items["item_id"].unique().tolist())
-
 recent_item = st.sidebar.selectbox(
     "Recently Viewed Product",
     ["None"] + product_ids,
-    format_func=lambda item_id: (
-        "No recently viewed product"
-        if item_id == "None"
-        else (
-            f"{product_lookup[item_id]['title']} ({item_id})"
-            if item_id in product_lookup
-            else item_id
-        )
-    )
+    format_func=product_label
 )
 
 selected_category = st.sidebar.selectbox(
@@ -371,35 +392,30 @@ recommendation_count = st.sidebar.slider(
 explore = st.sidebar.checkbox(
     "Enable Exploration",
     value=False,
-    help="Allow the engine to include exploratory product suggestions."
+    help="Allow exploratory product suggestions."
 )
 
 st.sidebar.divider()
 
 st.sidebar.caption(
-    "Hybrid recommendation system"
-)
-
-st.sidebar.caption(
-    "Python • Pandas • Scikit-learn • Streamlit"
+    "Powered by Python, Pandas, Scikit-learn and Streamlit."
 )
 
 
-# ============================================================
-# 8. MAIN APPLICATION TABS
-# ============================================================
+# =========================================================
+# 9. MAIN NAVIGATION
+# =========================================================
 
-tab_home, tab_catalogue, tab_analytics, tab_customers = st.tabs([
+tab_home, tab_catalogue, tab_analytics = st.tabs([
     "🏠 Home",
-    "📦 Product Catalogue",
-    "📊 Analytics",
-    "👥 Customer Insights"
+    "🛍️ Product Catalogue",
+    "📊 Analytics"
 ])
 
 
-# ============================================================
-# 9. HOME: PERSONALIZED RECOMMENDATIONS
-# ============================================================
+# =========================================================
+# 10. PERSONALIZED RECOMMENDATIONS
+# =========================================================
 
 with tab_home:
 
@@ -410,20 +426,23 @@ with tab_home:
 
     st.markdown(
         '<div class="section-subtitle">'
-        'Personalized product suggestions based on your selected preferences.'
+        'Personalized product suggestions based on customer '
+        'activity and product similarity.'
         '</div>',
         unsafe_allow_html=True
     )
 
-    if st.button(
+    generate = st.button(
         "✨ Generate My Recommendations",
         type="primary",
         use_container_width=True
-    ):
+    )
+
+    if generate:
 
         try:
 
-            with st.spinner("Finding suitable products..."):
+            with st.spinner("Finding the best products for you..."):
 
                 recommendations = engine.recommend(
                     user_id=(
@@ -432,11 +451,13 @@ with tab_home:
                         else selected_user
                     ),
                     recent_item=(
-                        None if recent_item == "None"
+                        None
+                        if recent_item == "None"
                         else recent_item
                     ),
                     category=(
-                        None if selected_category == "All Categories"
+                        None
+                        if selected_category == "All Categories"
                         else selected_category
                     ),
                     k=recommendation_count,
@@ -444,433 +465,270 @@ with tab_home:
                 )
 
             st.session_state["recommendations"] = recommendations
-            st.session_state["recommendation_user"] = selected_user
 
         except Exception as error:
 
-            st.error("Unable to generate recommendations.")
+            st.error("Recommendation generation failed.")
 
-            with st.expander("Technical details"):
+            with st.expander("Technical error"):
                 st.exception(error)
 
-    if "recommendations" in st.session_state:
+    recommendations = st.session_state.get(
+        "recommendations", []
+    )
 
-        recommendations = st.session_state["recommendations"]
+    if recommendations:
 
-        if not recommendations:
+        st.success(
+            f"{len(recommendations)} recommendations generated."
+        )
 
-            st.warning(
-                "No recommendations available. Try changing your preferences."
-            )
+        columns = st.columns(2)
 
-        else:
+        for index, product in enumerate(recommendations):
 
-            st.success(
-                f"{len(recommendations)} recommendations generated."
-            )
+            with columns[index % 2]:
 
-            # Two-column product layout
-            for start in range(0, len(recommendations), 2):
+                title = safe_text(product.get("title", "Product"))
+                item_id = safe_text(product.get("item_id", "N/A"))
+                category = safe_text(product.get("category", "Other"))
+                brand = safe_text(product.get("brand", "Unknown"))
 
-                columns = st.columns(2)
+                price = format_price(
+                    product.get("price", 0)
+                )
 
-                for offset, col in enumerate(columns):
+                icon = get_product_icon(category)
 
-                    index = start + offset
-
-                    if index >= len(recommendations):
-                        continue
-
-                    product = recommendations[index]
-
-                    product_id = str(product.get("item_id", ""))
-
-                    # Use catalogue as fallback for missing fields
-                    catalogue_product = product_lookup.get(
-                        product_id, {}
-                    )
-
-                    title = product.get(
-                        "title",
-                        catalogue_product.get("title", "Unknown Product")
-                    )
-
-                    category = product.get(
-                        "category",
-                        catalogue_product.get("category", "Unknown")
-                    )
-
-                    brand = product.get(
-                        "brand",
-                        catalogue_product.get("brand", "Unknown")
-                    )
-
-                    price = product.get(
-                        "price",
-                        catalogue_product.get("price")
-                    )
-
-                    with col:
-
-                        st.markdown(f"""
-                        <div class="product-card">
-                            <div class="recommendation-tag">
-                                RECOMMENDATION #{index + 1}
-                            </div>
-                            <div class="product-icon">
-                                {product_icon(category)}
-                            </div>
-                            <div class="product-name">
-                                {html.escape(str(title))}
-                            </div>
-                            <div class="product-detail">
-                                {html.escape(str(brand))}
-                                ·
-                                {html.escape(str(category))}
-                            </div>
-                            <div class="product-detail">
-                                Product ID: {html.escape(product_id)}
-                            </div>
-                            <div class="product-price">
-                                {format_price(price)}
-                            </div>
+                st.markdown(
+                    f"""
+                    <div class="product-card">
+                        <div class="product-info">
+                            RECOMMENDATION #{index + 1}
                         </div>
-                        """, unsafe_allow_html=True)
+
+                        <div class="product-icon">{icon}</div>
+
+                        <div class="product-name">{title}</div>
+
+                        <div class="product-info">
+                            {brand} · {category}
+                        </div>
+
+                        <div class="product-info">
+                            Product ID: {item_id}
+                        </div>
+
+                        <div class="product-price">
+                            {price}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+        recommendation_df = pd.DataFrame(recommendations)
+
+        st.download_button(
+            label="⬇️ Download Recommendations",
+            data=recommendation_df.to_csv(
+                index=False
+            ).encode("utf-8"),
+            file_name="shopsmart_recommendations.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
 
     else:
 
         st.info(
-            "Choose your preferences from the sidebar and generate "
-            "recommendations to see personalized products here."
+            "Choose your preferences from the sidebar "
+            "and click Generate My Recommendations."
         )
 
-    st.divider()
 
-    # Popular categories
-    st.markdown(
-        '<div class="section-title">Popular Categories</div>',
-        unsafe_allow_html=True
-    )
-
-    category_counts = (
-        items["category"]
-        .value_counts()
-        .reset_index()
-    )
-
-    category_counts.columns = ["Category", "Products"]
-
-    category_columns = st.columns(
-        min(3, max(1, len(category_counts)))
-    )
-
-    for index, row in category_counts.iterrows():
-
-        with category_columns[index % len(category_columns)]:
-
-            st.metric(
-                label=f"{product_icon(row['Category'])} {row['Category']}",
-                value=f"{int(row['Products'])} products"
-            )
-
-
-# ============================================================
-# 10. PRODUCT CATALOGUE
-# ============================================================
+# =========================================================
+# 11. PRODUCT CATALOGUE
+# =========================================================
 
 with tab_catalogue:
 
     st.markdown(
-        '<div class="section-title">Explore Product Catalogue</div>',
+        '<div class="section-title">Explore Products</div>',
         unsafe_allow_html=True
     )
 
     st.markdown(
         '<div class="section-subtitle">'
-        'Search, filter and explore available products.'
+        'Browse, search and filter the available products.'
         '</div>',
         unsafe_allow_html=True
     )
 
-    search_col, category_col, brand_col = st.columns(3)
+    search = st.text_input(
+        "🔍 Search Products",
+        placeholder="Search by title, brand or category..."
+    )
 
-    with search_col:
-
-        search = st.text_input(
-            "🔍 Search Products",
-            placeholder="Enter product name..."
-        )
-
-    with category_col:
-
-        category_filter = st.selectbox(
-            "Filter by Category",
-            ["All"] + categories
-        )
-
-    with brand_col:
-
-        brand_filter = st.selectbox(
-            "Filter by Brand",
-            ["All"] + brands
-        )
+    category_filter = st.selectbox(
+        "Filter by Category",
+        ["All Categories"] + categories,
+        key="catalogue_category"
+    )
 
     catalogue = items.copy()
 
     if search:
-
-        search_columns = [
-            "title", "brand", "category", "item_id"
-        ]
 
         mask = pd.Series(
             False,
             index=catalogue.index
         )
 
-        for column in search_columns:
+        for column in [
+            "title", "brand", "category", "item_id"
+        ]:
 
-            mask |= (
-                catalogue[column]
-                .fillna("")
-                .astype(str)
-                .str.contains(
-                    search,
-                    case=False,
-                    regex=False
-                )
+            mask |= catalogue[column].str.contains(
+                search,
+                case=False,
+                regex=False,
+                na=False
             )
 
         catalogue = catalogue[mask]
 
-    if category_filter != "All":
+    if category_filter != "All Categories":
 
         catalogue = catalogue[
             catalogue["category"] == category_filter
         ]
 
-    if brand_filter != "All":
-
-        catalogue = catalogue[
-            catalogue["brand"] == brand_filter
-        ]
-
-    sort_option = st.selectbox(
-        "Sort Products",
-        [
-            "Default",
-            "Price: Low to High",
-            "Price: High to Low",
-            "Product Name: A to Z"
-        ]
-    )
-
-    if sort_option == "Price: Low to High":
-
-        catalogue = catalogue.sort_values(
-            "price",
-            ascending=True,
-            na_position="last"
-        )
-
-    elif sort_option == "Price: High to Low":
-
-        catalogue = catalogue.sort_values(
-            "price",
-            ascending=False,
-            na_position="last"
-        )
-
-    elif sort_option == "Product Name: A to Z":
-
-        catalogue = catalogue.sort_values("title")
-
     st.caption(
-        f"Showing {len(catalogue)} of {len(items)} products."
+        f"{len(catalogue)} products found."
     )
-
-    display_catalogue = catalogue.copy()
-
-    display_catalogue["price"] = display_catalogue[
-        "price"
-    ].apply(format_price)
 
     st.dataframe(
-        display_catalogue,
+        catalogue,
         use_container_width=True,
         hide_index=True
     )
 
+    st.download_button(
+        label="⬇️ Download Product Catalogue",
+        data=catalogue.to_csv(
+            index=False
+        ).encode("utf-8"),
+        file_name="shopsmart_catalogue.csv",
+        mime="text/csv"
+    )
 
-# ============================================================
-# 11. ANALYTICS DASHBOARD
-# ============================================================
+
+# =========================================================
+# 12. ANALYTICS DASHBOARD
+# =========================================================
 
 with tab_analytics:
 
     st.markdown(
-        '<div class="section-title">Business Analytics</div>',
+        '<div class="section-title">Business Insights</div>',
         unsafe_allow_html=True
     )
 
     st.markdown(
         '<div class="section-subtitle">'
-        'Explore product distribution and customer activity.'
+        'Understand product distribution and customer activity.'
         '</div>',
         unsafe_allow_html=True
     )
 
-    chart_col1, chart_col2 = st.columns(2)
+    chart1, chart2 = st.columns(2)
 
-    with chart_col1:
+    category_counts = (
+        items["category"]
+        .replace("", "Unknown")
+        .value_counts()
+    )
+
+    brand_counts = (
+        items["brand"]
+        .replace("", "Unknown")
+        .value_counts()
+        .head(10)
+    )
+
+    with chart1:
 
         st.subheader("Products by Category")
+        st.bar_chart(category_counts)
 
-        category_data = (
-            items["category"]
-            .value_counts()
-        )
-
-        st.bar_chart(category_data)
-
-    with chart_col2:
+    with chart2:
 
         st.subheader("Products by Brand")
-
-        brand_data = (
-            items["brand"]
-            .value_counts()
-        )
-
-        st.bar_chart(brand_data)
+        st.bar_chart(brand_counts)
 
     st.divider()
 
     st.subheader("Customer Interaction Types")
 
-    event_data = (
+    event_counts = (
         events["event"]
-        .fillna("Unknown")
+        .replace("", "Unknown")
         .value_counts()
     )
 
-    st.bar_chart(event_data)
+    st.bar_chart(event_counts)
 
     st.divider()
 
     st.subheader("Catalogue Price Overview")
 
-    valid_prices = items["price"].dropna()
+    price1, price2, price3 = st.columns(3)
 
-    if not valid_prices.empty:
-
-        p1, p2, p3 = st.columns(3)
-
-        p1.metric(
-            "Average Price",
-            format_price(valid_prices.mean())
-        )
-
-        p2.metric(
-            "Minimum Price",
-            format_price(valid_prices.min())
-        )
-
-        p3.metric(
-            "Maximum Price",
-            format_price(valid_prices.max())
-        )
-
-        st.subheader("Price Distribution")
-
-        price_data = pd.DataFrame({
-            "Price": valid_prices
-        })
-
-        st.bar_chart(price_data)
-
-    else:
-
-        st.info("No valid product prices are available.")
-
-
-# ============================================================
-# 12. CUSTOMER INSIGHTS
-# ============================================================
-
-with tab_customers:
-
-    st.markdown(
-        '<div class="section-title">Customer Insights</div>',
-        unsafe_allow_html=True
+    price1.metric(
+        "Average Price",
+        format_price(items["price"].mean())
     )
 
-    st.markdown(
-        '<div class="section-subtitle">'
-        'Review customer activity and interaction patterns.'
-        '</div>',
-        unsafe_allow_html=True
+    price2.metric(
+        "Minimum Price",
+        format_price(items["price"].min())
     )
 
-    customer = st.selectbox(
-        "Choose Customer",
-        users,
-        key="insights_customer"
-    )
-
-    customer_events = events[
-        events["user_id"] == customer
-    ].copy()
-
-    total_activity = len(customer_events)
-
-    views = int(
-        (customer_events["event"].str.lower() == "view").sum()
-    )
-
-    carts = int(
-        (customer_events["event"].str.lower() == "cart").sum()
-    )
-
-    purchases = int(
-        (customer_events["event"].str.lower() == "purchase").sum()
-    )
-
-    c1, c2, c3, c4 = st.columns(4)
-
-    c1.metric("Total Activity", total_activity)
-    c2.metric("Views", views)
-    c3.metric("Cart Actions", carts)
-    c4.metric("Purchases", purchases)
-
-    st.divider()
-
-    st.subheader("Customer Activity History")
-
-    customer_events = customer_events.sort_values(
-        "ts",
-        ascending=False,
-        na_position="last"
-    )
-
-    st.dataframe(
-        customer_events,
-        use_container_width=True,
-        hide_index=True
+    price3.metric(
+        "Maximum Price",
+        format_price(items["price"].max())
     )
 
     st.divider()
 
-    st.subheader("Most Interacted Products")
+    st.subheader("Average Price by Category")
 
-    interacted = (
-        customer_events
-        .groupby("item_id")
-        .size()
+    category_price = (
+        items.groupby("category")["price"]
+        .mean()
         .sort_values(ascending=False)
-        .reset_index(name="Interactions")
     )
 
-    interacted["Product"] = interacted["item_id"].map(
-        lambda item_id: product_lookup.get(
-            str(i
+    st.bar_chart(category_price)
+
+
+# =========================================================
+# 13. FOOTER
+# =========================================================
+
+st.divider()
+
+st.markdown("""
+<div style="
+    text-align:center;
+    padding:18px;
+    color:#64748b;
+">
+    <b>🛍️ ShopSmart Recommendation Engine</b>
+    <br>
+    Hybrid Recommendations • Product Discovery • Customer Insights
+    <br><br>
+    Built with Python • Pandas • Scikit-learn • Streamlit
+</div>
+""", unsafe_allow_html=True)
