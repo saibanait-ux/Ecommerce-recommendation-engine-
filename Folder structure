@@ -1,0 +1,35 @@
+ecommerce-recommendation-engine/
+│
+├── data/
+│   ├── events.csv
+│   └── items.csv
+│
+├── artifacts/
+│
+├── core/
+│   ├── __init__.py
+│   ├── data_loader.py
+│   ├── feature_store.py
+│   ├── candidate_generation.py
+│   ├── ranking.py
+│   ├── cold_start.py
+│   ├── mmr.py
+│   └── recommender.py
+│
+├── scripts/
+│   ├── build_features.py
+│   ├── evaluate.py
+│   └── bandit_simulator.py
+│
+├── frontend/
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── main.jsx
+│       ├── App.jsx
+│       └── App.css
+│
+├── app.py
+├── requirements.txt
+└── README.md
